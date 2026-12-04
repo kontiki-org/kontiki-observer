@@ -300,7 +300,7 @@ def _hops(events, start, until):
     contexts = []
     raw = []
     for event in events:
-        if event["event_type"] == CONTEXT_EVENT:
+        if _event_type(event) == CONTEXT_EVENT:
             contexts.append(event)
             continue
         if _dropped(event):
@@ -343,9 +343,13 @@ def _dropped(event):
 
 
 def _hop_type(event):
-    if event["event_type"] == RPC_EVENT:
+    if _event_type(event) == RPC_EVENT:
         return event["remote_method"]
-    return event["event_type"]
+    return _event_type(event)
+
+
+def _event_type(event):
+    return event.get("event_type", RPC_EVENT)
 
 
 def _delays(hops):
