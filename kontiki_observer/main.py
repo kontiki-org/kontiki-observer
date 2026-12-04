@@ -1,12 +1,12 @@
 from kontiki.runner import cli
 
-from example.service import Service
+from kontiki_observer.service import Service
 
 
 def run():
     cli.run(
         Service,
-        "Kontiki service example.",
+        "Mesh readings and briefs.",
         version="0.1.0",
     )
 

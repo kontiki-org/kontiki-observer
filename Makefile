@@ -1,6 +1,6 @@
 # Kontiki service. See README.md.
 
-PACKAGE ?= example
+PACKAGE ?= kontiki_observer
 
 export POETRY_VIRTUALENVS_CREATE := true
 export POETRY_VIRTUALENVS_IN_PROJECT := true
