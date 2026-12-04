@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "kontiki-observer"
-version = "0.1.1"
+version = "0.1.2"
 description = "Kontiki service: mesh readings and briefs."
 authors = ["Kontiki contributors"]
 readme = "README.md"
