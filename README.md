@@ -26,8 +26,7 @@ with Kontiki. Map peer `ai` to `kontiki-ai` in site config. Restart after a YAML
 change. An invalid config fails at startup.
 
 KontikiTUI shows **AI Reports** when a live instance exposes `list_reports`,
-`get_report`, and `get_notes`. Product detail: [`docs/activity-analysis.md`](docs/activity-analysis.md).
-Contract detail: [`docs/observer-service.md`](docs/observer-service.md).
+`get_report`, and `get_notes`.
 
 | Image | Kontiki |
 |--------|---------|
