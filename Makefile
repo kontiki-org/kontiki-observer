@@ -5,7 +5,10 @@ PACKAGE ?= kontiki_observer
 export POETRY_VIRTUALENVS_CREATE := true
 export POETRY_VIRTUALENVS_IN_PROJECT := true
 
-.PHONY: run-amqp down-amqp test fmt lint check publish
+.PHONY: install run-amqp down-amqp test fmt lint check publish
+
+install:
+	poetry install
 
 # LavinMQ only — Behave owns the registry mock (do not start a real Registry).
 run-amqp:
@@ -20,23 +23,22 @@ test:
 	else \
 		$(MAKE) run-amqp; \
 		poetry install; \
-		poetry run behave tests/integration; \
+		poetry run behave tests/integration --stop; \
 	fi
 
 fmt:
-	poetry install
 	poetry run isort $(PACKAGE) tests
 	poetry run black $(PACKAGE) tests
 
 lint:
-	poetry install
 	poetry run flake8 $(PACKAGE) tests
 
 check: fmt lint
 
 # Tag and push the version already set in pyproject.toml.
 # Bump first if needed: poetry version x.y.z && git commit …
-# Actions publishes ghcr.io/<owner>/<poetry-name>:<version>.
+# Actions publishes ghcr.io/<owner>/kontiki-observer:<version> and the PyPI
+# package kontiki-observer at that version.
 publish:
 	@version=$$(poetry version -s); \
 	printf '%s' "$$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { \

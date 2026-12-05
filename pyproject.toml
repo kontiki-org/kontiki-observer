@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "kontiki-observer"
-version = "0.1.2"
+version = "0.2.0"
 description = "Kontiki service: mesh readings and notes."
 authors = ["Kontiki contributors"]
 readme = "README.md"
@@ -12,7 +12,7 @@ packages = [{ include = "kontiki_observer" }]
 license = "Apache-2.0"
 
 [tool.poetry.dependencies]
-python = ">=3.11,<4.0"
+python = ">=3.11,<3.16"
 kontiki = "==2.7.0"
 
 [tool.poetry.group.dev.dependencies]

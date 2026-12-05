@@ -1,9 +1,10 @@
-"""Resolve the image tag for the publish workflow.
+"""Resolve the release for the publish workflow.
 
 A tag x.y.z (GITHUB_REF_NAME) publishes
-ghcr.io/<owner>/<poetry-name>:<version>.
+ghcr.io/<owner>/<poetry-name>:<version> and the PyPI package of that name.
 
-The git tag must match version in pyproject.toml.
+workflow_dispatch sets INPUT_VERSION instead of a tag. The checkout is that
+tag, so pyproject.toml still has to carry the same version.
 
 GITHUB_REPOSITORY_OWNER and GITHUB_OUTPUT are set by Actions.
 """
@@ -18,7 +19,7 @@ VERSION_RE = re.compile(r'^version = "([^"]+)"', re.M)
 
 
 def main():
-    version = os.environ["GITHUB_REF_NAME"]
+    version = os.environ.get("INPUT_VERSION") or os.environ["GITHUB_REF_NAME"]
     if not TAG_RE.match(version):
         print(f"Version must be x.y.z, got: {version}", file=sys.stderr)
         sys.exit(1)
