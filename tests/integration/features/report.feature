@@ -3,7 +3,7 @@ Feature: A finished run is a report
   As an operator
   I want the journal to keep one full report per run
 
-  A refused result is stored as failed. Its synthesis is empty and the briefs
+  A refused result is stored as failed. Its synthesis is empty and the notes
   stay as they were. [RUN_ID] is the id just returned by analyze.
   [TIMESTAMP] is a present, non-empty instant.
   [SINCE:24h] is twenty-four hours before the until of the same input.
@@ -43,12 +43,14 @@ Feature: A finished run is a report
       app:
         sqlite_path: "[CURRENT_DIR]/observer.sqlite"
         cron: "0 0 1 1 *"
-        prompt: "[CURRENT_DIR]/prompts/reading.md"
+        ai:
+          prompt: "[CURRENT_DIR]/prompts/reading.md"
+          profile: ops
         run_timeout_seconds: 900
         recover_interval_seconds: 3600
       """
 
-  Scenario: A completed manual run stores the synthesis and does not edit the brief
+  Scenario: A completed manual run stores the synthesis and does not edit the notes
     When I call the RPC analyze on the service with the following arguments
       """
       {
@@ -74,16 +76,15 @@ Feature: A finished run is a report
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -101,7 +102,7 @@ Feature: A finished run is a report
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -134,7 +135,7 @@ Feature: A finished run is a report
       {
         "ref": "[RUN_ID]",
         "result": {
-          "synthesis": "Earth a suivi le rythme du brief. Aucun trou de données.",
+          "synthesis": "Earth a suivi le rythme des notes. Aucun trou de données.",
           "observations": [
             {
               "kind": "behavior",
@@ -164,8 +165,7 @@ Feature: A finished run is a report
               "context_id": null
             }
           ],
-          "brief_edits": [],
-          "trait": "mixed"
+          "note_edits": []
         }
       }
       """
@@ -184,8 +184,7 @@ Feature: A finished run is a report
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "ready",
-        "trait": "mixed",
-        "synthesis": "Earth a suivi le rythme du brief. Aucun trou de données.",
+        "synthesis": "Earth a suivi le rythme des notes. Aucun trou de données.",
         "observations": [
           {
             "kind": "behavior",
@@ -215,12 +214,12 @@ Feature: A finished run is a report
             "context_id": null
           }
         ],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -261,16 +260,15 @@ Feature: A finished run is a report
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -288,7 +286,7 @@ Feature: A finished run is a report
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -339,10 +337,9 @@ Feature: A finished run is a report
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "failed",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": "MAX_RUN_SECONDS",
         "message": "Run time limit exceeded: 180s"
       }
@@ -374,16 +371,15 @@ Feature: A finished run is a report
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -401,7 +397,7 @@ Feature: A finished run is a report
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -436,8 +432,7 @@ Feature: A finished run is a report
         "result": {
           "synthesis": "Rien à signaler.",
           "observations": [],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -464,10 +459,9 @@ Feature: A finished run is a report
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "ready",
-        "trait": "stable",
         "synthesis": "Rien à signaler.",
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }
@@ -499,16 +493,15 @@ Feature: A finished run is a report
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -526,7 +519,7 @@ Feature: A finished run is a report
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -561,8 +554,7 @@ Feature: A finished run is a report
         "result": {
           "synthesis": "Rien à signaler.",
           "observations": [],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -581,145 +573,14 @@ Feature: A finished run is a report
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "pending",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }
       """
 
-  Scenario: A trait outside the four values fails the run
-    When I call the RPC analyze on the service with the following arguments
-      """
-      {
-        "scope": {"kind": "group", "name": "earth"},
-        "window": "24h"
-      }
-      """
-    Then the RPC response is
-      """
-      {
-        "id": "[RUN_ID]"
-      }
-      """
-    Then the service opens a session to kontiki-ai and publishes the ai.run.requested event with the following payload
-      """
-      {
-        "ref": "[RUN_ID]",
-        "profile": "ops",
-        "instructions": "Lis le mesh.",
-        "input": {
-          "origin": "manual",
-          "scope": {"kind": "group", "name": "earth"},
-          "window": "24h",
-          "since": "[SINCE:24h]",
-          "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
-          "question": null
-        },
-        "response_schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
-          "properties": {
-            "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
-            "observations": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["kind", "service", "text"],
-                "properties": {
-                  "kind": {"type": "string", "minLength": 1},
-                  "service": {"type": "string", "minLength": 1},
-                  "text": {"type": "string", "minLength": 1},
-                  "severity": {"type": ["string", "null"]},
-                  "flow_id": {"type": ["string", "null"]},
-                  "exception_id": {"type": ["string", "null"]},
-                  "context_id": {"type": ["string", "null"]}
-                }
-              }
-            },
-            "brief_edits": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["op", "scope"],
-                "properties": {
-                  "op": {"enum": ["add", "confirm", "revise", "reopen", "retire"]},
-                  "scope": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": ["kind"],
-                    "properties": {
-                      "kind": {"enum": ["system", "group", "service"]},
-                      "name": {"type": "string", "minLength": 1}
-                    }
-                  },
-                  "id": {"type": "string", "minLength": 1},
-                  "text": {"type": "string", "minLength": 1},
-                  "question": {"type": "string", "minLength": 1},
-                  "reason": {"type": "string", "minLength": 1}
-                }
-              }
-            }
-          }
-        }
-      }
-      """
-    When kontiki-ai returns the ai.run.completed event on the session with the following payload
-      """
-      {
-        "ref": "[RUN_ID]",
-        "result": {
-          "synthesis": "Rien à signaler.",
-          "observations": [],
-          "brief_edits": [],
-          "trait": "calm"
-        }
-      }
-      """
-    When I call the RPC get_report on the service with the following arguments
-      """
-      {
-        "run_id": "[RUN_ID]"
-      }
-      """
-    Then the RPC response is
-      """
-      {
-        "id": "[RUN_ID]",
-        "at": "[TIMESTAMP]",
-        "origin": "manual",
-        "scope": {"kind": "group", "name": "earth"},
-        "window": "24h",
-        "status": "failed",
-        "trait": null,
-        "synthesis": null,
-        "observations": [],
-        "brief_edits": [],
-        "code": "UNUSABLE_RESULT",
-        "message": "Trait is not one of stable, improved, degraded, mixed."
-      }
-      """
-    When I call the RPC get_brief on the service with the following arguments
-      """
-      {
-        "scope": {"kind": "group", "name": "earth"}
-      }
-      """
-    Then the RPC response is
-      """
-      {
-        "scope": {"kind": "group", "name": "earth"},
-        "established": [],
-        "hypotheses": []
-      }
-      """
 
   Scenario: A severity on a behavior fails the run
     When I call the RPC analyze on the service with the following arguments
@@ -747,16 +608,15 @@ Feature: A finished run is a report
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -774,7 +634,7 @@ Feature: A finished run is a report
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -816,8 +676,7 @@ Feature: A finished run is a report
               "severity": "severe"
             }
           ],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -836,10 +695,9 @@ Feature: A finished run is a report
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "failed",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": "UNUSABLE_RESULT",
         "message": "Severity belongs only to anomaly."
       }
@@ -871,16 +729,15 @@ Feature: A finished run is a report
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -898,7 +755,7 @@ Feature: A finished run is a report
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -933,8 +790,7 @@ Feature: A finished run is a report
         "result": {
           "synthesis": "",
           "observations": [],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -953,10 +809,9 @@ Feature: A finished run is a report
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "failed",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": "UNUSABLE_RESULT",
         "message": "Synthesis is empty."
       }

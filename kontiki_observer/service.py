@@ -3,21 +3,24 @@ from typing import Literal
 from kontiki.messaging import Messenger, on_event, rpc
 from kontiki.task.task import task
 
-from kontiki_observer import SERVICE_NAME, reading
+from kontiki_observer import SERVICE_NAME
 from kontiki_observer.config import ServiceConfig
-from kontiki_observer.delegate import Delegate
+from kontiki_observer.journal import JournalDelegate
 from kontiki_observer.models import Scope
+from kontiki_observer.registry import RegistryDelegate
 
 
 class Service:
     name = SERVICE_NAME
     config_model = ServiceConfig
-    delegate = Delegate()
     messenger = Messenger()
+    registry = RegistryDelegate(messenger)
+    journal = JournalDelegate(messenger)
 
     @task(cron="app.cron", use_config=True)
     async def auto(self):
-        await self.delegate.open_run(self.messenger, origin="auto")
+        """Start the system auto reading from the last ready cursor."""
+        await self.journal.open_run(origin="auto")
 
     @rpc
     async def analyze(
@@ -26,8 +29,8 @@ class Service:
         window: Literal["1h", "6h", "24h", "7d"],
         question: str | None = None,
     ):
-        return await self.delegate.open_run(
-            self.messenger,
+        """Start a manual reading for one scope and window."""
+        return await self.journal.open_run(
             origin="manual",
             scope=scope,
             window=window,
@@ -36,44 +39,55 @@ class Service:
 
     @on_event("ai.run.completed", in_session=True)
     async def on_completed(self, payload):
-        await self.delegate.complete(payload)
+        """Finish a pending run from a successful AI result."""
+        await self.journal.complete(payload)
 
     @on_event("ai.run.failed", in_session=True)
     async def on_failed(self, payload):
-        await self.delegate.fail(payload)
+        """Mark a pending run failed from the AI session."""
+        await self.journal.fail(payload)
 
     @task(interval="app.recover_interval_seconds", immediate=True)
     async def recover(self):
-        await self.delegate.expire()
+        """Expire silent pending runs past the timeout."""
+        await self.journal.expire()
 
     @rpc
     async def census(self, scope: Scope, since: str | None, until: str | None):
-        return await reading.census(self.messenger, scope, since, until)
+        """List live instances in scope for a covered period."""
+        return await self.registry.census(scope, since, until)
 
     @rpc
     async def exceptions(self, scope: Scope, since: str | None, until: str | None):
-        return await reading.exceptions(self.messenger, scope, since, until)
+        """List exceptions in scope for a covered period."""
+        return await self.registry.exceptions(scope, since, until)
 
     @rpc
     async def flows(self, scope: Scope, since: str | None, until: str | None):
-        return await reading.flows(self.messenger, scope, since, until)
+        """Summarise flows that touch the scope in a covered period."""
+        return await self.registry.flows(scope, since, until)
 
     @rpc
     async def flow(self, flow_id: str):
-        return await reading.flow(self.messenger, flow_id)
+        """Return the hop tree of one flow without its context bodies."""
+        return await self.registry.flow(flow_id)
 
     @rpc
     async def failed_queues(self, scope: Scope):
-        return await reading.failed_queues(self.messenger, scope)
+        """List competing failed-queue counts in scope."""
+        return await self.registry.failed_queues(scope)
 
     @rpc
-    async def get_brief(self, scope: Scope):
-        return self.delegate.get_brief(scope)
+    async def get_notes(self, scope: Scope):
+        """Return established entries and hypotheses for one scope."""
+        return self.journal.get_notes(scope)
 
     @rpc
     async def list_reports(self):
-        return self.delegate.list_reports()
+        """List journal reports, newest first."""
+        return self.journal.list_reports()
 
     @rpc
     async def get_report(self, run_id: str):
-        return self.delegate.get_report(run_id)
+        """Return one journal report by id."""
+        return self.journal.get_report(run_id)

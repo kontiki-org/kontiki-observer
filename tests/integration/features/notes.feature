@@ -1,10 +1,10 @@
-Feature: Only an auto run rewrites the briefs
+Feature: Only an auto run rewrites the notes
   In order to keep what a later reading has reviewed
   As an operator
   I want adds to stay hypotheses until a following auto confirms them
 
   The service assigns an id when it applies an add. confirm, revise, reopen
-  and retire name that id. An id that was not on the brief before the run is
+  and retire name that id. An id that was not on the notes before the run is
   refused, and then none of that run's edits are applied.
   Hypotheses are returned in the order they were added.
   [ENTRY_ID:delay] and [ENTRY_ID:quiet] are the ids assigned to those adds.
@@ -42,7 +42,7 @@ Feature: Only an auto run rewrites the briefs
           file:
             class: logging.FileHandler
             formatter: default
-            filename: "[CURRENT_DIR]/observer-brief.log"
+            filename: "[CURRENT_DIR]/observer-notes.log"
             level: INFO
         root:
           level: DEBUG
@@ -51,13 +51,15 @@ Feature: Only an auto run rewrites the briefs
       app:
         sqlite_path: "[CURRENT_DIR]/observer.sqlite"
         cron: "0 0 1 1 *"
-        prompt: "[CURRENT_DIR]/prompts/reading.md"
+        ai:
+          prompt: "[CURRENT_DIR]/prompts/reading.md"
+          profile: ops
         run_timeout_seconds: 900
         recover_interval_seconds: 3600
       """
 
   Scenario: The next auto confirms one hypothesis and leaves the other
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -83,15 +85,14 @@ Feature: Only an auto run rewrites the briefs
           "scope": {"kind": "system"},
           "since": null,
           "until": "[UNTIL:first]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -109,7 +110,7 @@ Feature: Only an auto run rewrites the briefs
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -144,7 +145,7 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Deux hypothèses sur earth.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
@@ -157,12 +158,11 @@ Feature: Only an auto run rewrites the briefs
               "text": "Le creux 02:00-04:00 UTC est le rythme normal.",
               "question": "La lecture suivante retrouve-t-elle ce creux ?"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -187,7 +187,7 @@ Feature: Only an auto run rewrites the briefs
         ]
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "system"}
@@ -216,10 +216,9 @@ Feature: Only an auto run rewrites the briefs
         "scope": {"kind": "system"},
         "window": null,
         "status": "ready",
-        "trait": "stable",
         "synthesis": "Deux hypothèses sur earth.",
         "observations": [],
-        "brief_edits": [
+        "note_edits": [
           {
             "op": "add",
             "scope": {"kind": "group", "name": "earth"},
@@ -251,7 +250,7 @@ Feature: Only an auto run rewrites the briefs
           "scope": {"kind": "system"},
           "since": "[UNTIL:first]",
           "until": "[TIMESTAMP]",
-          "briefs": [
+          "notes": [
             {
               "scope": {"kind": "group", "name": "earth"},
               "established": [],
@@ -273,10 +272,9 @@ Feature: Only an auto run rewrites the briefs
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -294,7 +292,7 @@ Feature: Only an auto run rewrites the briefs
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -329,18 +327,17 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Le délai est confirmé. Le creux reste une hypothèse.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "confirm",
               "scope": {"kind": "group", "name": "earth"},
               "id": "[ENTRY_ID:delay]"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -379,15 +376,14 @@ Feature: Only an auto run rewrites the briefs
           "scope": {"kind": "system"},
           "since": null,
           "until": "[UNTIL:first]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -405,7 +401,7 @@ Feature: Only an auto run rewrites the briefs
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -440,7 +436,7 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Confirmation sans entrée.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
@@ -452,8 +448,7 @@ Feature: Only an auto run rewrites the briefs
               "scope": {"kind": "group", "name": "earth"},
               "id": "missing"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
@@ -472,15 +467,14 @@ Feature: Only an auto run rewrites the briefs
         "scope": {"kind": "system"},
         "window": null,
         "status": "failed",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": "UNUSABLE_RESULT",
-        "message": "Brief edit targets an unknown entry."
+        "message": "Note edit targets an unknown entry."
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -508,15 +502,14 @@ Feature: Only an auto run rewrites the briefs
           "scope": {"kind": "system"},
           "since": null,
           "until": "[UNTIL:first]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -534,7 +527,7 @@ Feature: Only an auto run rewrites the briefs
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -569,19 +562,18 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Une hypothèse.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
               "text": "Le délai grossit le matin.",
               "question": "La lecture suivante le revoit-elle ?"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -609,7 +601,7 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Le texte change.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "revise",
               "scope": {"kind": "group", "name": "earth"},
@@ -617,12 +609,11 @@ Feature: Only an auto run rewrites the briefs
               "text": "Le délai du matin s'est stabilisé.",
               "question": "La lecture suivante le revoit-elle ?"
             }
-          ],
-          "trait": "improved"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -652,19 +643,18 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Une hypothèse.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
               "text": "Le creux 02:00-04:00 UTC est le rythme normal.",
               "question": "La lecture suivante retrouve-t-elle ce creux ?"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -692,14 +682,13 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Le creux est confirmé.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "confirm",
               "scope": {"kind": "group", "name": "earth"},
               "id": "[ENTRY_ID:quiet]"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
@@ -711,19 +700,18 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Le creux redevient une question.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "reopen",
               "scope": {"kind": "group", "name": "earth"},
               "id": "[ENTRY_ID:quiet]",
               "question": "Est-ce encore le rythme normal ?"
             }
-          ],
-          "trait": "mixed"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -753,19 +741,18 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Une hypothèse.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
               "text": "Le délai grossit le matin.",
               "question": "La lecture suivante le revoit-elle ?"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -791,21 +778,20 @@ Feature: Only an auto run rewrites the briefs
       {
         "ref": "[RUN_ID:second]",
         "result": {
-          "synthesis": "Le délai est revenu au rythme du brief.",
+          "synthesis": "Le délai est revenu au rythme des notes.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "retire",
               "scope": {"kind": "group", "name": "earth"},
               "id": "[ENTRY_ID:delay]",
-              "reason": "Le délai est revenu au rythme du brief."
+              "reason": "Le délai est revenu au rythme des notes."
             }
-          ],
-          "trait": "improved"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -834,15 +820,14 @@ Feature: Only an auto run rewrites the briefs
         "scope": {"kind": "system"},
         "window": null,
         "status": "ready",
-        "trait": "improved",
-        "synthesis": "Le délai est revenu au rythme du brief.",
+        "synthesis": "Le délai est revenu au rythme des notes.",
         "observations": [],
-        "brief_edits": [
+        "note_edits": [
           {
             "op": "retire",
             "scope": {"kind": "group", "name": "earth"},
             "id": "[ENTRY_ID:delay]",
-            "reason": "Le délai est revenu au rythme du brief."
+            "reason": "Le délai est revenu au rythme des notes."
           }
         ],
         "code": null,
@@ -859,19 +844,18 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Une hypothèse.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
               "text": "Le délai grossit le matin.",
               "question": "La lecture suivante le revoit-elle ?"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}
@@ -916,7 +900,7 @@ Feature: Only an auto run rewrites the briefs
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {
+          "notes": {
             "established": [],
             "hypotheses": [
               {
@@ -931,10 +915,9 @@ Feature: Only an auto run rewrites the briefs
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -952,7 +935,7 @@ Feature: Only an auto run rewrites the briefs
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -987,14 +970,13 @@ Feature: Only an auto run rewrites the briefs
         "result": {
           "synthesis": "Lecture du groupe.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "confirm",
               "scope": {"kind": "group", "name": "earth"},
               "id": "[ENTRY_ID:delay]"
             }
-          ],
-          "trait": "stable"
+          ]
         }
       }
       """
@@ -1013,15 +995,14 @@ Feature: Only an auto run rewrites the briefs
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "ready",
-        "trait": "stable",
         "synthesis": "Lecture du groupe.",
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}

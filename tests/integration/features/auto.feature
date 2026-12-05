@@ -48,7 +48,9 @@ Feature: The auto reading follows the last ready run
       app:
         sqlite_path: "[CURRENT_DIR]/observer.sqlite"
         cron: "0 0 1 1 *"
-        prompt: "[CURRENT_DIR]/prompts/reading.md"
+        ai:
+          prompt: "[CURRENT_DIR]/prompts/reading.md"
+          profile: ops
         run_timeout_seconds: 900
         recover_interval_seconds: 3600
       """
@@ -66,15 +68,14 @@ Feature: The auto reading follows the last ready run
           "scope": {"kind": "system"},
           "since": null,
           "until": "[UNTIL:first]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -92,7 +93,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -127,8 +128,7 @@ Feature: The auto reading follows the last ready run
         "result": {
           "synthesis": "Rien à signaler.",
           "observations": [],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -144,15 +144,14 @@ Feature: The auto reading follows the last ready run
           "scope": {"kind": "system"},
           "since": "[UNTIL:first]",
           "until": "[UNTIL:second]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -170,7 +169,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -218,15 +217,14 @@ Feature: The auto reading follows the last ready run
           "scope": {"kind": "system"},
           "since": "[UNTIL:first]",
           "until": "[UNTIL:third]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -244,7 +242,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -285,8 +283,7 @@ Feature: The auto reading follows the last ready run
           "origin": "auto",
           "scope": {"kind": "system"},
           "window": null,
-          "status": "pending",
-          "trait": null
+          "status": "pending"
         },
         {
           "id": "[RUN_ID:second]",
@@ -294,8 +291,7 @@ Feature: The auto reading follows the last ready run
           "origin": "auto",
           "scope": {"kind": "system"},
           "window": null,
-          "status": "failed",
-          "trait": null
+          "status": "failed"
         },
         {
           "id": "[RUN_ID:first]",
@@ -303,8 +299,7 @@ Feature: The auto reading follows the last ready run
           "origin": "auto",
           "scope": {"kind": "system"},
           "window": null,
-          "status": "ready",
-          "trait": "stable"
+          "status": "ready"
         }
       ]
       """
@@ -323,10 +318,9 @@ Feature: The auto reading follows the last ready run
         "scope": {"kind": "system"},
         "window": null,
         "status": "failed",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": "MAX_RUN_SECONDS",
         "message": "Run time limit exceeded: 180s"
       }
@@ -345,15 +339,14 @@ Feature: The auto reading follows the last ready run
           "scope": {"kind": "system"},
           "since": null,
           "until": "[UNTIL:first]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -371,7 +364,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -414,8 +407,7 @@ Feature: The auto reading follows the last ready run
           "origin": "auto",
           "scope": {"kind": "system"},
           "window": null,
-          "status": "pending",
-          "trait": null
+          "status": "pending"
         }
       ]
       """
@@ -433,15 +425,14 @@ Feature: The auto reading follows the last ready run
           "scope": {"kind": "system"},
           "since": null,
           "until": "[UNTIL:auto]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -459,7 +450,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -494,8 +485,7 @@ Feature: The auto reading follows the last ready run
         "result": {
           "synthesis": "Rien à signaler.",
           "observations": [],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -524,16 +514,15 @@ Feature: The auto reading follows the last ready run
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -551,7 +540,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -586,15 +575,14 @@ Feature: The auto reading follows the last ready run
         "result": {
           "synthesis": "Lecture du groupe.",
           "observations": [],
-          "brief_edits": [
+          "note_edits": [
             {
               "op": "add",
               "scope": {"kind": "group", "name": "earth"},
               "text": "Le délai grossit le matin.",
               "question": "La lecture suivante le revoit-elle ?"
             }
-          ],
-          "trait": "mixed"
+          ]
         }
       }
       """
@@ -610,15 +598,14 @@ Feature: The auto reading follows the last ready run
           "scope": {"kind": "system"},
           "since": "[UNTIL:auto]",
           "until": "[UNTIL:next]",
-          "briefs": []
+          "notes": []
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -636,7 +623,7 @@ Feature: The auto reading follows the last ready run
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -664,7 +651,7 @@ Feature: The auto reading follows the last ready run
         }
       }
       """
-    When I call the RPC get_brief on the service with the following arguments
+    When I call the RPC get_notes on the service with the following arguments
       """
       {
         "scope": {"kind": "group", "name": "earth"}

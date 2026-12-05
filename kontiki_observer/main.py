@@ -7,7 +7,7 @@ from kontiki_observer.service import Service
 def run():
     cli.run(
         Service,
-        "Mesh readings and briefs.",
+        "Mesh readings and notes.",
         version=__version__,
     )
 

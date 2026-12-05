@@ -1,4 +1,4 @@
-"""Mesh readings and briefs."""
+"""Mesh readings and notes."""
 
 from importlib.metadata import version
 

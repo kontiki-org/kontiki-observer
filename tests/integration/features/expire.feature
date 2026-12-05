@@ -43,7 +43,9 @@ Feature: A silent run expires
       app:
         sqlite_path: "[CURRENT_DIR]/observer.sqlite"
         cron: "0 0 1 1 *"
-        prompt: "[CURRENT_DIR]/prompts/reading.md"
+        ai:
+          prompt: "[CURRENT_DIR]/prompts/reading.md"
+          profile: ops
         run_timeout_seconds: 2
         recover_interval_seconds: 1
       """
@@ -74,16 +76,15 @@ Feature: A silent run expires
           "window": "1h",
           "since": "[SINCE:1h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -101,7 +102,7 @@ Feature: A silent run expires
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -145,10 +146,9 @@ Feature: A silent run expires
         "scope": {"kind": "group", "name": "earth"},
         "window": "1h",
         "status": "failed",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": "EXPIRED",
         "message": "Run timed out."
       }
@@ -180,16 +180,15 @@ Feature: A silent run expires
           "window": "1h",
           "since": "[SINCE:1h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -207,7 +206,7 @@ Feature: A silent run expires
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -242,8 +241,7 @@ Feature: A silent run expires
         "result": {
           "synthesis": "Rien à signaler.",
           "observations": [],
-          "brief_edits": [],
-          "trait": "stable"
+          "note_edits": []
         }
       }
       """
@@ -263,10 +261,9 @@ Feature: A silent run expires
         "scope": {"kind": "group", "name": "earth"},
         "window": "1h",
         "status": "ready",
-        "trait": "stable",
         "synthesis": "Rien à signaler.",
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }

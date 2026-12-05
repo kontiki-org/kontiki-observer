@@ -1,5 +1,5 @@
 Feature: Start a manual reading
-  In order to ask for one reading and keep the briefs untouched
+  In order to ask for one reading and keep the notes untouched
   As an operator
   I want analyze to return a run id and publish that run on a session
 
@@ -48,7 +48,9 @@ Feature: Start a manual reading
       app:
         sqlite_path: "[CURRENT_DIR]/observer.sqlite"
         cron: "0 0 1 1 *"
-        prompt: "[CURRENT_DIR]/prompts/reading.md"
+        ai:
+          prompt: "[CURRENT_DIR]/prompts/reading.md"
+          profile: ops
         run_timeout_seconds: 900
         recover_interval_seconds: 3600
       """
@@ -79,16 +81,15 @@ Feature: Start a manual reading
           "window": "<window>",
           "since": "<since>",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -106,7 +107,7 @@ Feature: Start a manual reading
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -147,8 +148,7 @@ Feature: Start a manual reading
           "origin": "manual",
           "scope": {"kind": "group", "name": "earth"},
           "window": "<window>",
-          "status": "pending",
-          "trait": null
+          "status": "pending"
         }
       ]
       """
@@ -167,10 +167,9 @@ Feature: Start a manual reading
         "scope": {"kind": "group", "name": "earth"},
         "window": "<window>",
         "status": "pending",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }
@@ -209,16 +208,15 @@ Feature: Start a manual reading
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -236,7 +234,7 @@ Feature: Start a manual reading
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -289,16 +287,15 @@ Feature: Start a manual reading
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -316,7 +313,7 @@ Feature: Start a manual reading
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -357,8 +354,7 @@ Feature: Start a manual reading
           "origin": "manual",
           "scope": {"kind": "service", "name": "earthquake-feed"},
           "window": "24h",
-          "status": "pending",
-          "trait": null
+          "status": "pending"
         },
         {
           "id": "[RUN_ID:system]",
@@ -366,8 +362,7 @@ Feature: Start a manual reading
           "origin": "manual",
           "scope": {"kind": "system"},
           "window": "24h",
-          "status": "pending",
-          "trait": null
+          "status": "pending"
         }
       ]
       """
@@ -399,16 +394,15 @@ Feature: Start a manual reading
           "window": "24h",
           "since": "[SINCE:24h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": "Le délai a-t-il doublé ?"
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -426,7 +420,7 @@ Feature: Start a manual reading
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -469,10 +463,9 @@ Feature: Start a manual reading
         "scope": {"kind": "group", "name": "earth"},
         "window": "24h",
         "status": "pending",
-        "trait": null,
         "synthesis": null,
         "observations": [],
-        "brief_edits": [],
+        "note_edits": [],
         "code": null,
         "message": null
       }
@@ -504,16 +497,15 @@ Feature: Start a manual reading
           "window": "1h",
           "since": "[SINCE:1h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -531,7 +523,7 @@ Feature: Start a manual reading
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -588,16 +580,15 @@ Feature: Start a manual reading
           "window": "1h",
           "since": "[SINCE:1h]",
           "until": "[TIMESTAMP]",
-          "brief": {"established": [], "hypotheses": []},
+          "notes": {"established": [], "hypotheses": []},
           "question": null
         },
         "response_schema": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["synthesis", "observations", "brief_edits", "trait"],
+          "required": ["synthesis", "observations", "note_edits"],
           "properties": {
             "synthesis": {"type": "string", "minLength": 1},
-            "trait": {"enum": ["stable", "improved", "degraded", "mixed"]},
             "observations": {
               "type": "array",
               "items": {
@@ -615,7 +606,7 @@ Feature: Start a manual reading
                 }
               }
             },
-            "brief_edits": {
+            "note_edits": {
               "type": "array",
               "items": {
                 "type": "object",

@@ -1,9 +1,8 @@
 import logging
 from datetime import datetime
 
-# -----
-# Bounded readings of the ServiceRegistry.
-# -----
+from kontiki.delegate import ServiceDelegate
+from kontiki.registry.client.proxy import ServiceRegistryProxy
 
 EXCLUDED = frozenset({"kontiki-ai", "kontiki-observer"})
 CENSUS_METHODS = frozenset(
@@ -33,102 +32,103 @@ _EXCEPTION_FIELDS = (
 )
 
 
-async def census(messenger, scope, since, until):
-    services = await messenger.call("ServiceRegistry", "get_services")
-    events = await messenger.call("ServiceRegistry", "get_events")
-    result = _period(events, since, until)
-    result["instances"] = _instances(scope, services)
-    logging.info(
-        "census scope=%s covered=%s instances=%s",
-        scope.kind,
-        result["covered"],
-        len(result["instances"]),
-    )
-    return result
+class RegistryDelegate(ServiceDelegate):
+    def __init__(self, messenger):
+        super().__init__()
+        self.registry = ServiceRegistryProxy(messenger)
 
-
-async def exceptions(messenger, scope, since, until):
-    groups = {}
-    if scope.kind == "group":
-        groups = _groups(await messenger.call("ServiceRegistry", "get_services"))
-    raw = await messenger.call("ServiceRegistry", "get_exceptions")
-    events = await messenger.call("ServiceRegistry", "get_events")
-    result = _period(events, since, until)
-    result["exceptions"] = _exceptions(scope, raw, groups, result["since"], until)
-    logging.info(
-        "exceptions scope=%s covered=%s count=%s",
-        scope.kind,
-        result["covered"],
-        len(result["exceptions"]),
-    )
-    return result
-
-
-async def flows(messenger, scope, since, until):
-    groups = {}
-    if scope.kind == "group":
-        groups = _groups(await messenger.call("ServiceRegistry", "get_services"))
-    events = await messenger.call("ServiceRegistry", "get_events")
-    exceptions = await messenger.call("ServiceRegistry", "get_exceptions")
-    result = _period(events, since, until)
-    result["flows"] = _flows(scope, events, exceptions, groups, result["since"], until)
-    logging.info(
-        "flows scope=%s covered=%s count=%s",
-        scope.kind,
-        result["covered"],
-        len(result["flows"]),
-    )
-    return result
-
-
-async def flow(messenger, flow_id):
-    events = await messenger.call("ServiceRegistry", "get_events")
-    exceptions = await messenger.call("ServiceRegistry", "get_exceptions")
-    retained = _retained_from(events)
-    result = {
-        "flow_id": flow_id,
-        "retained_from": retained,
-        "covered": retained is not None,
-        "hops": _tree(flow_id, events, exceptions),
-    }
-    logging.info(
-        "flow id=%s covered=%s hops=%s",
-        flow_id,
-        result["covered"],
-        len(result["hops"]),
-    )
-    return result
-
-
-async def failed_queues(messenger, scope):
-    services = await messenger.call("ServiceRegistry", "get_services")
-    queues = []
-    for service, event in _competing(services, scope):
-        listed = await messenger.call(
-            "ServiceRegistry",
-            "list_failed_messages",
-            service_name=service,
-            name=event,
-            limit=1,
+    async def census(self, scope, since, until):
+        services = await self.registry.get_services()
+        events = await self.registry.get_events()
+        result = _period(events, since, until)
+        result["instances"] = _instances(scope, services)
+        logging.info(
+            "census scope=%s covered=%s instances=%s",
+            scope.kind,
+            result["covered"],
+            len(result["instances"]),
         )
-        if listed["count"]:
-            queues.append(
-                {"service": service, "event": event, "count": listed["count"]}
+        return result
+
+    async def exceptions(self, scope, since, until):
+        groups = {}
+        if scope.kind == "group":
+            groups = _groups(await self.registry.get_services())
+        raw = await self.registry.get_exceptions()
+        events = await self.registry.get_events()
+        result = _period(events, since, until)
+        result["exceptions"] = _exceptions(scope, raw, groups, result["since"], until)
+        logging.info(
+            "exceptions scope=%s covered=%s count=%s",
+            scope.kind,
+            result["covered"],
+            len(result["exceptions"]),
+        )
+        return result
+
+    async def flows(self, scope, since, until):
+        groups = {}
+        if scope.kind == "group":
+            groups = _groups(await self.registry.get_services())
+        events = await self.registry.get_events()
+        exceptions = await self.registry.get_exceptions()
+        result = _period(events, since, until)
+        result["flows"] = _flows(
+            scope, events, exceptions, groups, result["since"], until
+        )
+        logging.info(
+            "flows scope=%s covered=%s count=%s",
+            scope.kind,
+            result["covered"],
+            len(result["flows"]),
+        )
+        return result
+
+    async def flow(self, flow_id):
+        events = await self.registry.get_events()
+        exceptions = await self.registry.get_exceptions()
+        retained = _retained_from(events)
+        result = {
+            "flow_id": flow_id,
+            "retained_from": retained,
+            "covered": retained is not None,
+            "hops": _tree(flow_id, events, exceptions),
+        }
+        logging.info(
+            "flow id=%s covered=%s hops=%s",
+            flow_id,
+            result["covered"],
+            len(result["hops"]),
+        )
+        return result
+
+    async def failed_queues(self, scope):
+        services = await self.registry.get_services()
+        queues = []
+        for service, event in _competing(services, scope):
+            listed = await self.registry.list_failed_messages(
+                service_name=service,
+                name=event,
+                limit=1,
             )
-    events = await messenger.call("ServiceRegistry", "get_events")
-    retained = _retained_from(events)
-    result = {
-        "retained_from": retained,
-        "covered": retained is not None,
-        "queues": queues,
-    }
-    logging.info(
-        "failed_queues scope=%s covered=%s queues=%s",
-        scope.kind,
-        result["covered"],
-        len(queues),
-    )
-    return result
+            if listed["count"]:
+                queues.append(
+                    {"service": service, "event": event, "count": listed["count"]}
+                )
+        events = await self.registry.get_events()
+        retained = _retained_from(events)
+        result = {
+            "retained_from": retained,
+            "covered": retained is not None,
+            "queues": queues,
+        }
+        logging.info(
+            "failed_queues scope=%s covered=%s queues=%s",
+            scope.kind,
+            result["covered"],
+            len(queues),
+        )
+        return result
 
 
 # -----
