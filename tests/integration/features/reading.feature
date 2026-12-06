@@ -703,7 +703,7 @@ Feature: A bounded reading of the registry
     When I call the RPC flow on the service with the following arguments
       """
       {
-        "flow_id": "f-1"
+        "_id": "f-1"
       }
       """
     Then the service calls the get_events method on ServiceRegistry with the following parameters
@@ -811,7 +811,7 @@ Feature: A bounded reading of the registry
     When I call the RPC flow on the service with the following arguments
       """
       {
-        "flow_id": "missing"
+        "_id": "missing"
       }
       """
     Then the service calls the get_events method on ServiceRegistry with the following parameters

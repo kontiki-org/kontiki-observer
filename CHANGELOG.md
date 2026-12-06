@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] - 2026-12-06
+
+RPC `flow` takes `_id`. `Messenger.call` reserves the keyword `flow_id` for the tracing header, so a tool call under that name reached the handler with an empty body and was recorded on the inspected flow.
+
+Each run records `instructions` and `input` with `add_context` on the `analyze` or `auto` hop, so KontikiTUI can show them.
+
 ## [0.2.0] - 2026-12-05
 
 First public release. Requires Kontiki `==2.7.0`.

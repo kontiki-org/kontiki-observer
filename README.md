@@ -30,7 +30,7 @@ KontikiTUI shows **AI Reports** when a live instance exposes `list_reports`,
 
 | Image | Kontiki |
 |--------|---------|
-| `ghcr.io/kontiki-org/kontiki-observer:0.2.0` | `==2.7.0` |
+| `ghcr.io/kontiki-org/kontiki-observer:0.2.1` | `==2.7.0` |
 
 ## Readings
 
@@ -147,7 +147,7 @@ The image does not choose the broker URL. Pass it with `--config`.
 docker run --rm \
   -v "$PWD/config:/config:ro" \
   -v observer-data:/var/lib/kontiki-observer \
-  ghcr.io/kontiki-org/kontiki-observer:0.2.0 \
+  ghcr.io/kontiki-org/kontiki-observer:0.2.1 \
   --config /config/kontiki-observer.yaml
 ```
 

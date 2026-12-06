@@ -68,9 +68,9 @@ class Service:
         return await self.registry.flows(scope, since, until)
 
     @rpc
-    async def flow(self, flow_id: str):
+    async def flow(self, _id: str):
         """Return the hop tree of one flow without its context bodies."""
-        return await self.registry.flow(flow_id)
+        return await self.registry.flow(_id)
 
     @rpc
     async def failed_queues(self, scope: Scope):

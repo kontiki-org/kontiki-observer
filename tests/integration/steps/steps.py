@@ -274,14 +274,8 @@ def step_service(context):
 @when("I call the RPC {method} on the service with the following arguments")
 def step_rpc(context, method):
     payload = _load_outgoing(context)
-    # call() keeps flow_id for the tracing header, so that argument goes positional.
-    args = []
-    if "flow_id" in payload:
-        args.append(payload.pop("flow_id"))
     try:
-        context.last_rpc_result = context.runner.call(
-            SERVICE_NAME, method, *args, **payload
-        )
+        context.last_rpc_result = context.runner.call(SERVICE_NAME, method, **payload)
         context.last_rpc_error = None
     except Exception as exc:
         context.last_rpc_result = None

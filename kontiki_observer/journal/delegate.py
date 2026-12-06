@@ -98,6 +98,7 @@ class JournalDelegate(ServiceDelegate):
         run_id = str(uuid.uuid4())
         created_at = now()
         self._store.runs.create(run_id, origin, scope, window, since, until, created_at)
+        await self.add_context({"instructions": instructions, "input": payload})
         await session.publish(
             "ai.run.requested",
             {
