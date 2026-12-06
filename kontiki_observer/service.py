@@ -73,6 +73,16 @@ class Service:
         return await self.registry.flow(_id)
 
     @rpc
+    async def log(self, _id: str):
+        """Return the log lines of one flow."""
+        return await self.registry.log(_id)
+
+    @rpc
+    async def logs(self, scope: Scope, since: str | None, until: str | None):
+        """Return log lines in scope for a period."""
+        return await self.registry.logs(scope, since, until)
+
+    @rpc
     async def failed_queues(self, scope: Scope):
         """List competing failed-queue counts in scope."""
         return await self.registry.failed_queues(scope)

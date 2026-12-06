@@ -51,6 +51,9 @@ Feature: A bounded reading of the registry
           profile: ops
         run_timeout_seconds: 900
         recover_interval_seconds: 3600
+        logs:
+          directory: "[CURRENT_DIR]/service-logs"
+          max_lines: 4
       """
 
   Scenario: A group census drops other groups and the entrypoint catalogue

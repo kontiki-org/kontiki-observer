@@ -48,6 +48,9 @@ Feature: A silent run expires
           profile: ops
         run_timeout_seconds: 2
         recover_interval_seconds: 1
+        logs:
+          directory: "[CURRENT_DIR]/service-logs"
+          max_lines: 4
       """
 
   Scenario: A run with no terminal event expires

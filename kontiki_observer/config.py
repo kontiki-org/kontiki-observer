@@ -10,6 +10,9 @@
 #     prompt: /etc/kontiki-observer/prompts/reading.md
 #   run_timeout_seconds: 900
 #   recover_interval_seconds: 60
+#   logs:
+#     directory: /var/log/kontiki
+#     max_lines: 200
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -20,6 +23,13 @@ class AiConfig(BaseModel):
     prompt: str = Field(min_length=1)
 
 
+class LogsConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    directory: str = Field(min_length=1)
+    max_lines: int = Field(gt=0)
+
+
 class AppConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -28,6 +38,7 @@ class AppConfig(BaseModel):
     ai: AiConfig
     run_timeout_seconds: int = Field(gt=0)
     recover_interval_seconds: int = Field(gt=0)
+    logs: LogsConfig
 
 
 class ServiceConfig(BaseModel):

@@ -4,6 +4,8 @@ from datetime import datetime
 from kontiki.delegate import ServiceDelegate
 from kontiki.registry.client.proxy import ServiceRegistryProxy
 
+from kontiki_observer.logs import flow_line, period_line, read
+
 EXCLUDED = frozenset({"kontiki-ai", "kontiki-observer"})
 CENSUS_METHODS = frozenset(
     {
@@ -101,6 +103,45 @@ class RegistryDelegate(ServiceDelegate):
             len(result["hops"]),
         )
         return result
+
+    async def log(self, flow_id):
+        events = await self.registry.get_events()
+        logs = self.container.settings.app.logs
+        lines, truncated = read(
+            logs.directory,
+            _flow_instances(flow_id, events),
+            logs.max_lines,
+            lambda record: flow_line(flow_id, record),
+        )
+        logging.info(
+            "log id=%s truncated=%s lines=%s",
+            flow_id,
+            truncated,
+            len(lines),
+        )
+        return {"flow_id": flow_id, "truncated": truncated, "lines": lines}
+
+    async def logs(self, scope, since, until):
+        services = await self.registry.get_services()
+        logs = self.container.settings.app.logs
+        lines, truncated = read(
+            logs.directory,
+            _scope_instances(scope, services),
+            logs.max_lines,
+            lambda record: period_line(since, until, record),
+        )
+        logging.info(
+            "logs scope=%s truncated=%s lines=%s",
+            scope.kind,
+            truncated,
+            len(lines),
+        )
+        return {
+            "since": since,
+            "until": until,
+            "truncated": truncated,
+            "lines": lines,
+        }
 
     async def failed_queues(self, scope):
         services = await self.registry.get_services()
@@ -234,6 +275,28 @@ def _exceptions(scope, raw, groups, start, until):
             continue
         kept.append({field: item[field] for field in _EXCEPTION_FIELDS})
     return kept
+
+
+def _flow_instances(flow_id, events):
+    found = []
+    seen = set()
+    for event in events:
+        if event.get("flow_id") != flow_id:
+            continue
+        if _event_type(event) == CONTEXT_EVENT:
+            continue
+        if _dropped(event):
+            continue
+        pair = (event["service_name"], event["instance_id"])
+        if pair in seen:
+            continue
+        seen.add(pair)
+        found.append(pair)
+    return found
+
+
+def _scope_instances(scope, services):
+    return [(row["service"], row["instance_id"]) for row in _instances(scope, services)]
 
 
 def _flows(scope, events, exceptions, groups, start, until):
